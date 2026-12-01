@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Written in the Stars — Every Beat of Us</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#07060d',
+            plum: '#140c1f',
+            charcoal: '#111018',
+            roseGlow: '#f43f5e',
+            softPurple: '#a855f7',
+            warmGold: '#fbbf24',
+          },
+          animation: {
+            'float-slow': 'floatSlow 7s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+            'fade-up': 'fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'heart-beat': 'heartBeat 1.5s ease-in-out infinite',
+            'bob-char': 'bobChar 2.4s ease-in-out infinite',
+          },
+          keyframes: {
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-12px) rotate(2deg)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.45', transform: 'scale(1)' },
+              '50%': { opacity: '0.9', transform: 'scale(1.06)' },
+            },
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(18px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            heartBeat: {
+              '0%, 100%': { transform: 'scale(1)' },
+              '25%': { transform: 'scale(1.14)' },
+              '45%': { transform: 'scale(1)' },
+              '65%': { transform: 'scale(1.1)' },
+            },
+            bobChar: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #07060d;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: rgba(20, 14, 34, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .cinema-vignette::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 70px rgba(4, 3, 10, 0.72);
+      z-index: 12;
+    }
+
+    .sparkle-particle {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: particleFloat 12s ease-in-out infinite;
+    }
+
+    @keyframes particleFloat {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.2; }
+      50% { transform: translateY(-45px) translateX(16px) scale(1.3); opacity: 0.75; }
+    }
+
+    .celebration-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: burstUp 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstUp {
+      0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot)); opacity: 0; }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shakeWrong 0.42s ease-in-out;
+    }
+
+    #movie-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-rose-500/40 selection:text-white">
+
+  <!-- Ambient Cosmic Background -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(88,28,135,0.28),_rgba(7,6,13,1)_65%)]"></div>
+    <div class="absolute -top-40 -left-32 w-96 h-96 rounded-full bg-rose-600/15 blur-[120px]"></div>
+    <div class="absolute bottom-0 right-0 w-[28rem] h-[28rem] rounded-full bg-purple-600/15 blur-[130px]"></div>
+    <div id="ambient-particles" class="absolute inset-0"></div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="fixed top-0 inset-x-0 z-40 px-4 sm:px-6 py-3 bg-[#07060d]/75 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <button onclick="navigateTo('landing')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-rose-500 to-purple-500 flex items-center justify-center shadow-[0_0_18px_rgba(244,63,94,0.45)] group-hover:scale-105 transition">
+          <span class="text-white text-sm">✦</span>
+        </div>
+        <div>
+          <span class="font-serif text-lg sm:text-xl font-semibold tracking-wide text-slate-100 block leading-none">Written in the Stars</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-rose-300/85">Every Beat of Us</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Progress Pill -->
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+          <span id="header-progress-text">0 / 20 Chapters</span>
+        </div>
+
+        <!-- Timeline Button -->
+        <button onclick="navigateTo('timeline')" class="px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-slate-200 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Memory Book</span>
+        </button>
+
+        <!-- Ambient Music Toggle -->
+        <button id="music-toggle-btn" onclick="toggleAmbientMusic()" title="Toggle Romantic Melody" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 flex items-center justify-center text-rose-300 transition">
+          <svg id="music-icon-off" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+          <svg id="music-icon-on" class="w-4 h-4 hidden text-amber-300 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main id="app-root" class="relative z-10 min-h-screen flex flex-col justify-center pt-20 pb-12">
+
+    <!-- ==================== 1. LANDING / INTRO PAGE ==================== -->
+    <section id="view-landing" class="container mx-auto px-4 sm:px-6 max-w-4xl text-center py-6 sm:py-10 animate-fade-up">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs uppercase tracking-[0.24em] mb-6">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
+        <span>20 Animated Memory Chapters</span>
+      </div>
+
+      <!-- Cute Animated Cartoon Couple Emblem -->
+      <div class="mx-auto w-36 h-36 sm:w-44 sm:h-44 rounded-full glass-panel border border-rose-400/30 shadow-[0_0_60px_rgba(244,63,94,0.28)] flex items-center justify-center mb-7 animate-float-slow relative">
+        <svg viewBox="0 0 180 180" class="w-32 h-32 sm:w-40 sm:h-40">
+          <defs>
+            <radialGradient id="introGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#07060d" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="90" cy="90" r="80" fill="url(#introGlow)"/>
+          <!-- Glowing Heart Above -->
+          <path d="M90 48 C82 36, 66 44, 90 64 C114 44, 98 36, 90 48 Z" fill="#fb7185" class="animate-heart-beat" style="transform-origin:90px 52px"/>
+          <!-- Boy Character (Sanju) -->
+          <g transform="translate(64, 108)">
+            <rect x="-15" y="-2" width="30" height="34" rx="11" fill="#4f46e5"/>
+            <circle cx="0" cy="-18" r="16" fill="#fbd38d"/>
+            <path d="M-16 -20 A16 16 0 0 1 16 -20 Q6 -26 -16 -20 Z" fill="#1e1b4b"/>
+            <circle cx="-4" cy="-18" r="2" fill="#0f172a"/>
+            <circle cx="5" cy="-18" r="2" fill="#0f172a"/>
+            <path d="M-3 -12 Q1 -8 5 -12" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- Girl Character -->
+          <g transform="translate(116, 110)">
+            <path d="M-16 -20 Q-22 10 -13 32 L13 32 Q22 10 16 -20 Z" fill="#1e1b4b"/>
+            <path d="M-12 -2 L12 -2 L18 32 L-18 32 Z" fill="#f43f5e"/>
+            <circle cx="0" cy="-18" r="15" fill="#fde68a"/>
+            <path d="M-15 -20 A15 15 0 0 1 15 -20 Q0 -25 -15 -20 Z" fill="#1e1b4b"/>
+            <circle cx="-5" cy="-18" r="2" fill="#0f172a"/>
+            <circle cx="4" cy="-18" r="2" fill="#0f172a"/>
+            <path d="M-4 -12 Q0 -8 4 -12" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-200 via-white to-amber-200 tracking-tight leading-[1.08] mb-3">
+        Written in the Stars
+      </h1>
+      <p class="font-serif italic text-xl sm:text-3xl text-rose-300/90 mb-4">
+        Every Beat of Us
+      </p>
+      <p class="text-slate-300/90 text-sm sm:text-lg max-w-xl mx-auto leading-relaxed mb-9">
+        Unlock each chapter of our real-life love story by answering a memory question—and watch our animated cartoon movie unfold scene by scene.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
+        <button onclick="handleStartStory()" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 hover:from-rose-400 hover:to-purple-500 text-white font-semibold text-base shadow-[0_0_35px_rgba(244,63,94,0.45)] hover:scale-[1.02] transition flex items-center justify-center gap-2.5">
+          <span id="start-btn-label">Start Our Story</span>
+          <span>✦</span>
+        </button>
+
+        <button onclick="navigateTo('timeline')" class="w-full sm:w-auto px-7 py-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 font-medium text-base transition">
+          Open Memory Book
+        </button>
+      </div>
+
+      <div id="finale-shortcut-wrap" class="hidden mt-6">
+        <button onclick="navigateTo('finale')" class="px-6 py-2.5 rounded-full bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/40 text-amber-200 text-sm font-medium transition">
+          🎂 Open Final Birthday Dedication
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. TIMELINE / MEMORY BOOK PAGE ==================== -->
+    <section id="view-timeline" class="hidden container mx-auto px-4 sm:px-6 max-w-6xl py-4 animate-fade-up">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-[0.25em] text-rose-400 font-semibold">Chronicles of Love</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold text-white mt-1">Our Memory Book</h2>
+          <p class="text-slate-400 text-sm sm:text-base mt-1">Answer each chapter’s question to unlock its animated cartoon memory movie.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="px-4 py-2 rounded-2xl glass-panel text-xs sm:text-sm text-slate-300">
+            Unlocked: <strong id="timeline-count" class="text-rose-300">0</strong> / 20
+          </div>
+          <button onclick="openResetModal()" class="px-3.5 py-2 rounded-2xl bg-white/5 hover:bg-rose-500/20 border border-white/10 text-xs text-slate-400 hover:text-rose-200 transition">
+            Reset Progress
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 rounded-full bg-white/5 overflow-hidden mb-8 border border-white/5">
+        <div id="timeline-progress-bar" class="h-full bg-gradient-to-r from-rose-500 via-purple-500 to-amber-400 transition-all duration-700" style="width: 0%"></div>
+      </div>
+
+      <!-- 20 Scene Cards Grid -->
+      <div id="timeline-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 3. CONTINUOUS ANIMATED CARTOON MOVIE VIEWER ==================== -->
+    <section id="view-scene" class="hidden container mx-auto px-3 sm:px-6 max-w-5xl py-1 animate-fade-up">
+      <!-- Top Scene Meta Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span id="scene-badge" class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-semibold tracking-wider uppercase">
+            Chapter 01 / 20
+          </span>
+          <span id="scene-date-pill" class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-amber-200/90 text-xs">
+            School Days
+          </span>
+        </div>
+        <button onclick="navigateTo('timeline')" class="text-xs sm:text-sm text-slate-400 hover:text-white transition flex items-center gap-1.5">
+          <span>Memory Book</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+
+      <h2 id="scene-title" class="font-serif text-2xl sm:text-4xl font-bold text-white mb-3 leading-tight">
+        The Playground Tease
+      </h2>
+
+      <!-- WIDESCREEN 60FPS ANIMATED CARTOON MOVIE STAGE -->
+      <div id="cinema-stage" class="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-3xl overflow-hidden border border-white/15 shadow-[0_25px_85px_rgba(0,0,0,0.92)] cinema-vignette bg-[#0b0914]">
+        <!-- Continuous 60fps Canvas Movie -->
+        <canvas id="movie-canvas" class="relative z-10"></canvas>
+
+        <!-- Top Left Movie Player Controls -->
+        <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-rose-500/90 text-white text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5 shadow">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+            <span>Animated Movie</span>
+          </span>
+          <button id="play-pause-btn" onclick="togglePlayPause()" class="px-3 py-1 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/15 text-xs text-white flex items-center gap-1.5 transition">
+            <span id="play-pause-icon">⏸</span>
+            <span id="play-pause-label">Pause</span>
+          </button>
+          <button onclick="replayCurrentScene()" class="px-3 py-1 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/15 text-xs text-slate-200 transition">
+            ↺ Replay
+          </button>
+        </div>
+
+        <!-- Top Right Caption Toggle -->
+        <div class="absolute top-3 right-3 z-20">
+          <button onclick="toggleSubtitles()" id="subtitle-toggle-btn" class="px-3 py-1 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/15 text-[11px] text-rose-200 transition">
+            Captions: ON
+          </button>
+        </div>
+
+        <!-- Minimal Movie Subtitle + Interactive Video Scrubber -->
+        <div id="subtitle-box" class="absolute bottom-0 inset-x-0 z-20 px-4 sm:px-8 pb-3.5 pt-10 bg-gradient-to-t from-[#05040a]/95 via-[#05040a]/65 to-transparent transition-opacity duration-300">
+          <div class="max-w-3xl mx-auto text-center">
+            <p id="narration-caption" class="font-serif italic text-base sm:text-xl text-rose-50 leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] min-h-[1.8rem]">
+            </p>
+          </div>
+          <!-- Clickable Movie Progress Scrubber -->
+          <div class="max-w-3xl mx-auto mt-2.5 flex items-center gap-2.5">
+            <span id="clip-time-label" class="text-[10px] font-mono text-rose-200/85 w-9">0:00</span>
+            <div id="scrubber-track" onclick="scrubMovie(event)" class="flex-1 h-2 rounded-full bg-white/20 cursor-pointer overflow-hidden relative group">
+              <div id="clip-progress-bar" class="h-full bg-gradient-to-r from-rose-400 via-pink-500 to-amber-300 pointer-events-none" style="width: 0%"></div>
+            </div>
+            <span id="clip-total-label" class="text-[10px] font-mono text-slate-300 w-9 text-right">0:18</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Navigation Bar (Visual-First, No Big Text Wall!) -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <button id="prev-scene-btn" onclick="goToPreviousScene()" class="px-4 sm:px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none border border-white/10 text-xs sm:text-sm text-slate-200 transition">
+          ← Previous
+        </button>
+
+        <button onclick="toggleMemoryNote()" id="note-toggle-btn" class="px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 transition">
+          💌 Memory Note
+        </button>
+
+        <button id="next-scene-btn" onclick="goToNextScene()" class="px-5 sm:px-7 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-purple-600 hover:from-rose-400 hover:to-purple-500 text-white font-semibold text-xs sm:text-sm shadow-[0_0_25px_rgba(244,63,94,0.4)] transition flex items-center gap-2">
+          <span id="next-scene-label">Unlock Next Chapter</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- Optional Collapsible Short Memory Note (Hidden by default so the Movie shines) -->
+      <div id="memory-note-drawer" class="hidden mt-3 glass-panel rounded-2xl p-4 text-sm text-slate-300 leading-relaxed animate-fade-up">
+        <p id="scene-full-story"></p>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FINAL BIRTHDAY DEDICATION PAGE ==================== -->
+    <section id="view-finale" class="hidden container mx-auto px-4 sm:px-6 max-w-3xl py-6 animate-fade-up">
+      <div class="glass-panel rounded-[2rem] p-6 sm:p-12 relative overflow-hidden border border-amber-300/25 shadow-[0_0_80px_rgba(244,63,94,0.25)]">
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-rose-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="text-center relative z-10">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-tr from-rose-500/25 to-amber-400/25 border border-amber-300/40 mb-5 animate-heart-beat">
+            <span class="text-3xl">🎂</span>
+          </div>
+
+          <p class="text-xs uppercase tracking-[0.28em] text-amber-300/90 font-semibold mb-2">2 December 2026 • Full Circle</p>
+          <h1 class="font-serif text-4xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-200 via-white to-amber-200 mb-3">
+            Happy Birthday, Sanju
+          </h1>
+          <p class="font-serif italic text-xl sm:text-2xl text-rose-300/90 mb-6">
+            “Written in the stars—every single beat of us, forever.”
+          </p>
+
+          <div class="inline-block px-4 py-1.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs mb-6">
+            Handcrafted with every memory we’ve lived together ♥
+          </div>
+        </div>
+
+        <div class="relative z-10 space-y-5 text-slate-200/95 font-light text-base sm:text-lg leading-relaxed border-y border-white/10 py-8 my-4">
+          <p>
+            My love, as I put all twenty chapters of our story together for your birthday, my heart feels so full it is almost overwhelming. Who would have imagined that a simple morning teasing each other by the school water cooler was quietly writing the opening scene of our forever?
+          </p>
+          <p>
+            From handmade rubber bands and secret birthday messages, to 4 AM walks when the world was still asleep, our peaceful first prayer where you gently guided me, and that unforgettable hug on 26 December 2021—every single memory with you feels like cinema. Even with an ocean between India and Canada, you rode buses in the snow to find a panda cake, surprised me outside Gate 3, healed every distance with me, and turned my birthdays into fairytales.
+          </p>
+          <p>
+            And this Karwa Chauth, when you fasted the whole day for me and spoke to my mother, I felt the purest kind of love I could ever dream of.
+          </p>
+          <p class="font-serif italic text-xl sm:text-2xl text-amber-200 pt-2">
+            Thank you for choosing me, waiting for me, and loving me endlessly. Happy Birthday, my forever home. Here is to every chapter still waiting for us. ♥
+          </p>
+        </div>
+
+        <div class="relative z-10 mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <button onclick="replayFromBeginning()" class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-gradient-to-r from-rose-500 to-purple-600 hover:from-rose-400 hover:to-purple-500 text-white font-medium text-sm shadow-lg transition">
+            ↺ Replay Our Entire Story
+          </button>
+          <button onclick="navigateTo('timeline')" class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 font-medium text-sm transition">
+            Jump to Favorite Memories
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MCQ UNLOCK MODAL ==================== -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div id="quiz-card" class="w-full max-w-lg glass-panel rounded-3xl p-6 sm:p-8 relative border border-rose-400/30 shadow-[0_25px_80px_rgba(244,63,94,0.3)] transition-all">
+      <button onclick="closeQuizModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition">
+        ✕
+      </button>
+
+      <div class="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-rose-300 font-semibold mb-2">
+        <span>🔒 Memory Lock</span>
+        <span>•</span>
+        <span id="quiz-chapter-label">Chapter 1</span>
+      </div>
+
+      <h3 id="quiz-scene-title" class="font-serif text-2xl sm:text-3xl font-bold text-white mb-4">
+        The Playground Tease
+      </h3>
+
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10 mb-5">
+        <p id="quiz-question" class="text-slate-100 text-base sm:text-lg font-medium leading-snug"></p>
+      </div>
+
+      <div id="quiz-options" class="space-y-3"></div>
+
+      <div id="quiz-feedback" class="mt-4 min-h-[2.25rem] flex items-center justify-center text-center text-sm font-medium rounded-xl px-3 py-2 hidden"></div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRMATION MODAL ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="w-full max-w-sm glass-panel rounded-3xl p-6 text-center border border-white/15">
+      <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center mx-auto mb-3 text-xl">↺</div>
+      <h4 class="font-serif text-2xl font-bold text-white mb-2">Relock All Chapters?</h4>
+      <p class="text-sm text-slate-300 mb-6">This will reset your saved progress so you can experience unlocking every memory from Chapter 1 again.</p>
+      <div class="flex items-center justify-center gap-3">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-full bg-white/10 hover:bg-white/15 text-sm text-slate-200 transition">Cancel</button>
+        <button onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 text-sm text-white font-medium transition">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Celebration Burst Layer -->
+  <div id="celebration-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ALL 20 CHAPTERS DATA (SPOILER-FREE TITLES + CINEMATIC MOVIE BEATS)
+    // =========================================================================
+    const STORY_SCENES = [
+      {
+        id: 1,
+        title: "The Playground Tease",
+        date: "School Days • Class 5th & 8th",
+        theme: "school",
+        backdrop: ["#1b1530", "#3b243b", "#7c3f2c"],
+        icon: "🧴",
+        shortDesc: "Tagore Public School playground, morning sunlight, and our very first playful banter.",
+        fullStory: "At Tagore Public School, she went to fill her bottle by the water cooler. Sanju held her brother's red bottle and teased her—she shot back fearlessly, sparking their very first memory.",
+        beats: [
+          "Morning sunlight at Tagore Public School...",
+          "Sanju teasingly holds up her brother's red bottle.",
+          "She stands her ground with fearless confidence!",
+          "Our very first spark—frozen in golden light."
+        ],
+        quizQuestion: "When we first interacted at school, what object became part of that memory?",
+        options: ["Blue school bag", "Red water bottle", "Lunch box", "Cricket bat"],
+        correctIndex: 1
+      },
+      {
+        id: 2,
+        title: "The Colorful Thread",
+        date: "Around December 2020",
+        theme: "craft_snap",
+        backdrop: ["#120d26", "#2a143e", "#1c102b"],
+        icon: "🧶",
+        shortDesc: "Years of silence broken by colorful handmade bands and a tiny tutorial video.",
+        fullStory: "After years without contact, they connected on Snapchat. She sent a snap of colorful handmade rubber bands, he asked how she made them, and she filmed a personal tutorial just for him.",
+        beats: [
+          "Years later, a glowing snap lights up the night...",
+          "Colorful handmade rubber bands catch his eye.",
+          "Sanju immediately replies: 'How did you make this?!'",
+          "She records a special tutorial—and their talks begin."
+        ],
+        quizQuestion: "What did she send on Snapchat that started their first proper conversation?",
+        options: ["A drawing", "A handmade band snap", "A voice note", "A food picture"],
+        correctIndex: 1
+      },
+      {
+        id: 3,
+        title: "A Secret Birthday DM",
+        date: "10 March 2021",
+        theme: "birthday_dm",
+        backdrop: ["#1a0b2e", "#3d1247", "#190924"],
+        icon: "🎂",
+        shortDesc: "A birthday wish, a secret promise, and the start of daily conversations.",
+        fullStory: "On 10 March 2021, he wished her Happy Birthday on Instagram. She asked him not to tell her brother about her account—he promised, and their daily chats never stopped.",
+        beats: [
+          "10 March 2021 — a glowing birthday wish arrives.",
+          "'Please don't tell my brother this is my ID!'",
+          "He promises to keep her secret safe.",
+          "One birthday wish turns into endless daily chats."
+        ],
+        quizQuestion: "On which date did he message her on Instagram for her birthday?",
+        options: ["2 December 2021", "10 March 2021", "1 January 2022", "8 January 2022"],
+        correctIndex: 1
+      },
+      {
+        id: 4,
+        title: "Before the World Woke Up",
+        date: "August – September 2021",
+        theme: "dawn_walk",
+        backdrop: ["#111536", "#362854", "#7c4d63"],
+        icon: "🌅",
+        shortDesc: "Misty 4 AM skies, quiet roads, HUDA Park benches, and a growing bond.",
+        fullStory: "Even after her brother found her account, he stayed by her side. Soon they were meeting for peaceful 4–5 AM walks through HUDA Park and misty neighborhood roads.",
+        beats: [
+          "4:30 AM — the world is still asleep.",
+          "Side by side along the quiet paths of HUDA Park...",
+          "Shy glances turn into easy laughter.",
+          "As the sun rises, friendship quietly turns magical."
+        ],
+        quizQuestion: "What kind of routine memory became special for them in 2021?",
+        options: ["Night drives", "Early morning walks", "Library study sessions", "Gym workouts"],
+        correctIndex: 1
+      },
+      {
+        id: 5,
+        title: "Guided in Peace",
+        date: "Around Aug / Sep 2021",
+        theme: "sacred_visit",
+        backdrop: ["#1a152e", "#3a2e4d", "#785b37"],
+        icon: "🙏",
+        shortDesc: "Serene white-gold light, gentle guidance, folded hands, and a treasured photo.",
+        fullStory: "They visited a Gurudwara together for the first time. He gently guided her through every step with calm care, and they captured the serene memory in a photo.",
+        beats: [
+          "Golden serenity greets them at the sacred courtyard.",
+          "Unsure of the steps, he gently guides her inside.",
+          "Heads covered, hands folded in quiet peace...",
+          "A treasured photograph to hold onto forever."
+        ],
+        quizQuestion: "Where did he gently guide her through things because she didn't know the process well?",
+        options: ["Café", "Gurudwara", "School stage", "Bus stand"],
+        correctIndex: 1
+      },
+      {
+        id: 6,
+        title: "A Slice of December",
+        date: "2 December 2021",
+        theme: "his_bday_2021",
+        backdrop: ["#1b0f24", "#3d1c2e", "#2b1810"],
+        icon: "🍕",
+        shortDesc: "Warm fairy lights, birthday cake, shy smiles, and Kriti recording the moment.",
+        fullStory: "On 2 December 2021, she, Kriti, and Sanju celebrated his birthday at a cozy pizza outlet. Kriti recorded the cake cutting while she smiled shyly—still 'just friends'.",
+        beats: [
+          "Warm fairy lights glow on 2 December 2021.",
+          "Sanju cuts his birthday cake as everyone cheers!",
+          "Kriti records the moment while she blushes shyly...",
+          "Still 'just friends'—yet their eyes say so much more."
+        ],
+        quizQuestion: "Who was present with them during his birthday outlet celebration?",
+        options: ["Her brother", "Kriti", "Her mother", "His cousin"],
+        correctIndex: 1
+      },
+      {
+        id: 7,
+        title: "In the Quiet Dark",
+        date: "26 December 2021 • Early Morning",
+        theme: "first_hug",
+        backdrop: ["#070712", "#151029", "#24122b"],
+        icon: "🫂",
+        shortDesc: "A winter morning walk, a dim downstairs room, and the turning point of everything.",
+        fullStory: "He called her over early morning and led her into a dark downstairs room where he had removed the bulb. In the quiet dimness, he hugged her from behind—and she hugged him back.",
+        beats: [
+          "Crisp winter morning—he invites her inside.",
+          "She steps into the dim room, puzzled by the missing bulb...",
+          "Softly from behind, he wraps his arms around her.",
+          "She pauses... then hugs him back. Everything changes."
+        ],
+        quizQuestion: "What happened in the dark room on 26 December 2021?",
+        options: ["They fought", "They exchanged gifts", "They shared their first hug", "They celebrated New Year"],
+        correctIndex: 2
+      },
+      {
+        id: 8,
+        title: "A Heartbeat and a Suitcase",
+        date: "Late December 2021",
+        theme: "visa_shock",
+        backdrop: ["#090d1f", "#171e3b", "#1d132b"],
+        icon: "🍁",
+        shortDesc: "Butterflies and confusion interrupted by life-changing news from across the ocean.",
+        fullStory: "Right after their first hug, shocking news arrived: his Canada visa was approved. Something magical had barely begun, and now miles were about to separate them.",
+        beats: [
+          "Butterflies still dancing from their first hug...",
+          "Suddenly, shocking news arrives: Canada Visa Approved.",
+          "Thousands of miles loom just as love begins.",
+          "He holds her hand tight against the coming distance."
+        ],
+        quizQuestion: "What major news shocked her soon after their first hug?",
+        options: ["He changed schools", "His Canada visa got approved", "He moved cities", "He got engaged"],
+        correctIndex: 1
+      },
+      {
+        id: 9,
+        title: "Chasing Moments in the Rain",
+        date: "1, 2 & 8 January 2022",
+        theme: "secret_jan",
+        backdrop: ["#081221", "#13253d", "#1c1933"],
+        icon: "🌧️",
+        shortDesc: "Hidden phone under a pillow, frantic scooty rides, and meeting in pouring rain.",
+        fullStory: "They treasured every stolen January hour—from him hiding her vibrating phone under a pillow to her braving heavy rain on 8 January just to see him.",
+        beats: [
+          "He playfully hides her ringing phone under a pillow!",
+          "Mom's calling! She rushes home on her scooty.",
+          "8 January — heavy rain pours down over the city...",
+          "Yet nothing stops her from meeting him under one umbrella."
+        ],
+        quizQuestion: "What did he hide under the pillow during one of their January meetings?",
+        options: ["Her gift", "Her phone", "His passport", "Her keys"],
+        correctIndex: 1
+      },
+      {
+        id: 10,
+        title: "Tiptoes Up the Stairs",
+        date: "11 January 2022",
+        theme: "sneak_house",
+        backdrop: ["#170e26", "#2d1836", "#3d2224"],
+        icon: "📸",
+        shortDesc: "Quiet stairs, a cozy upstairs room, cuddles, photos, and 3–4 unforgettable hours.",
+        fullStory: "With her parents in Delhi and family downstairs, she sneaked him upstairs into her room. They spent 3–4 unforgettable hours talking, cuddling, and taking photos.",
+        beats: [
+          "Quiet footsteps—tiptoeing secretly up the stairs...",
+          "Safe inside her warm, glowing room at last.",
+          "3 to 4 golden hours of soft talks and cuddles.",
+          "Clicking memories together before time runs out."
+        ],
+        quizQuestion: "How long did they roughly spend together when she sneaked him into her house?",
+        options: ["20 minutes", "1 hour", "3 to 4 hours", "Whole night"],
+        correctIndex: 2
+      },
+      {
+        id: 11,
+        title: "The Longest Goodbye",
+        date: "14 January 2022",
+        theme: "goodbye_canada",
+        backdrop: ["#060a1c", "#101b3d", "#1d122e"],
+        icon: "✈️",
+        shortDesc: "A plane into the night sky, tears of realization, and telling her mother everything.",
+        fullStory: "On 14 January 2022, he flew to Canada. Through her tears, she realized how deeply she loved him and told her mother everything that very night.",
+        beats: [
+          "14 January 2022 — one last tight goodbye hug.",
+          "His plane climbs into the starry sky toward Canada...",
+          "Through quiet tears, she realizes how deeply she loves him.",
+          "That night, she opens her heart and tells her mother everything."
+        ],
+        quizQuestion: "On what date did he leave for Canada?",
+        options: ["26 December 2021", "14 January 2022", "10 March 2021", "11 January 2022"],
+        correctIndex: 1
+      },
+      {
+        id: 12,
+        title: "Across the Winter Miles",
+        date: "10 March 2022",
+        theme: "canada_cake",
+        backdrop: ["#0b162c", "#1b2f4f", "#2a1d3d"],
+        icon: "🐼",
+        shortDesc: "Snowy bus rides in a new country, a panda cake, and pure long-distance devotion.",
+        fullStory: "New in Canada with no car, he took a bus in the cold to buy a panda-themed birthday cake, placed a panda behind it, and celebrated her from afar.",
+        beats: [
+          "Snow falls in Canada—no car, just a winter bus ride.",
+          "Sanju carries home a special panda-themed birthday cake.",
+          "He places a cute panda behind it with all his heart...",
+          "Across oceans, his video call wraps her in warmth."
+        ],
+        quizQuestion: "What theme was her birthday cake in this long-distance celebration?",
+        options: ["Rose theme", "Panda theme", "Heart theme", "Chocolate-only theme"],
+        correctIndex: 1
+      },
+      {
+        id: 13,
+        title: "Back in Your Arms",
+        date: "December 2022",
+        theme: "reunion_2022",
+        backdrop: ["#21121c", "#3d1e2b", "#4d2f22"],
+        icon: "☕",
+        shortDesc: "After a whole year apart, finally meeting in person at a cozy café.",
+        fullStory: "After a full year of long-distance, he came back to India in December 2022. They reunited at a cozy café she found, hugging, smiling, and clicking photos.",
+        beats: [
+          "365 days apart—she waits nervously at the café.",
+          "The door opens... and Sanju walks right in!",
+          "A whole year of longing melts in one tight hug.",
+          "Warm coffee, glowing smiles, and photos together again."
+        ],
+        quizQuestion: "Where did they meet after he came back to India in December 2022?",
+        options: ["School", "Gurudwara", "Café", "Park only"],
+        correctIndex: 2
+      },
+      {
+        id: 14,
+        title: "A Birthday Without Distance",
+        date: "March 2024",
+        theme: "bday_mohali",
+        backdrop: ["#1c0f2e", "#451842", "#3d2136"],
+        icon: "🎁",
+        shortDesc: "College days in Mohali, gifts, chocolates, and celebrating side by side.",
+        fullStory: "While she studied in Mohali in March 2024, he flew home to celebrate her birthday in person with gifts, chocolates, and unforgettable warmth.",
+        beats: [
+          "March 2024 in Mohali — no screens between them!",
+          "Sanju arrives with gift bags and her favorite chocolates.",
+          "Birthday candles glow right between their smiling faces.",
+          "Pure happiness—side by side at last."
+        ],
+        quizQuestion: "In which year did he come to India and celebrate her birthday in person during this phase?",
+        options: ["2022", "2023", "2024", "2026"],
+        correctIndex: 2
+      },
+      {
+        id: 15,
+        title: "Finding Our Way Back",
+        date: "April 2024 – 2025",
+        theme: "reconnect",
+        backdrop: ["#0b0d21", "#1f1738", "#381938"],
+        icon: "💖",
+        shortDesc: "Months of quiet distance healed by honest video calls and choosing each other again.",
+        fullStory: "After growing distant in April 2024 for 7–8 months, honest video calls and clearing misunderstandings brought them back together in 2025 stronger than ever.",
+        beats: [
+          "Quiet months of distance stretch between their worlds...",
+          "Yet neither heart ever truly let go.",
+          "Honest video calls clear away every cloud.",
+          "Two hearts drift right back together—stronger than ever."
+        ],
+        quizQuestion: "What helped them reconnect in 2025?",
+        options: ["College event only", "Family pressure", "Video calls and clearing misunderstandings", "Random luck only"],
+        correctIndex: 2
+      },
+      {
+        id: 16,
+        title: "The Gate 3 Surprise",
+        date: "March 2025",
+        theme: "gate3_surprise",
+        backdrop: ["#1b102e", "#421840", "#5c273b"],
+        icon: "🎈",
+        shortDesc: "A regular walk near college Gate 3 turned into an unforgettable birthday surprise.",
+        fullStory: "On her March 2025 birthday, Sanju arranged a giant panda mascot surprise with balloons right outside her college's Gate 3—one of his sweetest efforts ever.",
+        beats: [
+          "Walking past college Gate 3 on her birthday...",
+          "Suddenly, colorful balloons bob into view!",
+          "A giant cheerful Panda Mascot dances out waving at her!",
+          "Pure joy—Sanju's love shining bright from miles away."
+        ],
+        quizQuestion: "What surprise appeared near her college gate on her birthday?",
+        options: ["A red scooter", "A giant panda surprise", "A violin player", "Fireworks only"],
+        correctIndex: 1
+      },
+      {
+        id: 17,
+        title: "Wrapped With Love Abroad",
+        date: "December 2025",
+        theme: "gifts_canada",
+        backdrop: ["#10162b", "#242347", "#3d243b"],
+        icon: "👟",
+        shortDesc: "Carefully packed shoes and gifts sent across continents to make him smile.",
+        fullStory: "In December 2025, she packed shoes and thoughtful gifts and sent them to Canada through his friend—lighting up his face with pure happiness.",
+        beats: [
+          "Carefully packing a pair of shoes and gifts with love...",
+          "The parcel flies across oceans straight to Canada.",
+          "Sanju unboxes her surprise with wide-eyed joy!",
+          "Miles apart, yet their hearts stay right next door."
+        ],
+        quizQuestion: "What is one of the gifts she sent him to Canada?",
+        options: ["Watch", "Shoes", "Ring", "Laptop"],
+        correctIndex: 1
+      },
+      {
+        id: 18,
+        title: "A Melody & A Keepsake",
+        date: "March 2026",
+        theme: "bday_2026",
+        backdrop: ["#1b0c29", "#45153b", "#572b28"],
+        icon: "💎",
+        shortDesc: "Candlelight, a gorgeous jewelry box, cake, and a song dedicated to her.",
+        fullStory: "In March 2026, he gifted her a stunning jewelry box, arranged a proper birthday celebration, and dedicated a heartfelt song she'll cherish forever.",
+        beats: [
+          "Golden candlelight sets the mood in March 2026.",
+          "A velvet jewelry box opens with sparkling magic...",
+          "A heartfelt song floats through the air just for her.",
+          "A birthday fairytale she will treasure forever."
+        ],
+        quizQuestion: "What special gift did he give her on her birthday in March 2026?",
+        options: ["Perfume", "Jewelry box", "Phone", "Handbag"],
+        correctIndex: 1
+      },
+      {
+        id: 19,
+        title: "Under the Same Moon",
+        date: "Karwa Chauth 2026",
+        theme: "karwa_chauth",
+        backdrop: ["#0b0a1f", "#23153d", "#4a1e38"],
+        icon: "🌙",
+        shortDesc: "A glowing silver moon, shared fasting, and a heartwarming call with her mother.",
+        fullStory: "After 3–4 years of her fasting for him, this Karwa Chauth he fasted all day for her too and spoke warmly with her mother—making her feel endlessly loved.",
+        beats: [
+          "A luminous silver moon rises over Karwa Chauth night.",
+          "This year, Sanju stays hungry all day fasting for her too!",
+          "He speaks warmly with her mother—filling hearts with pride.",
+          "Two souls bound together under the same glowing moon."
+        ],
+        quizQuestion: "What made this Karwa Chauth extra special?",
+        options: ["He sent flowers only", "He also kept a fast for her", "They travelled together", "He forgot the date"],
+        correctIndex: 1
+      },
+      {
+        id: 20,
+        title: "Full Circle: Happy Birthday, Sanju",
+        date: "2 December 2026 • Today",
+        theme: "full_circle",
+        backdrop: ["#120821", "#36123b", "#5e2432"],
+        icon: "✨",
+        shortDesc: "Twenty memories floating like constellations, and a heart overflowing with love.",
+        fullStory: "Today is 2 December 2026—his birthday. From a school water cooler tease to years of love, distance, effort, and devotion, her heart is overwhelmed with love.",
+        beats: [
+          "2 December 2026 — twenty memories orbit like stars.",
+          "From a playful school tease to every mile crossed...",
+          "Every laugh, tear, and surprise led right here.",
+          "Happy Birthday, Sanju — overwhelmed with love for you. ♥"
+        ],
+        quizQuestion: "What emotion best describes the final birthday reflection?",
+        options: ["Indifference", "Overwhelmed love", "Confusion only", "Anger"],
+        correctIndex: 1
+      }
+    ];
+
+    const WRONG_MESSAGES = [
+      "Oops, try again my love 💫",
+      "Almost there, one more try 💖",
+      "Close! Think back to that sweet memory ✨",
+      "Not quite, my favorite person—try once more 🌙"
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'written_in_the_stars_progress_v2';
+    const MOVIE_DURATION = 18.0; // seconds per continuous chapter movie
+
+    let unlockedIds = [];
+    let currentSceneIndex = 0;
+    let isPlaying = true;
+    let subtitlesOn = true;
+    let pendingQuizSceneIndex = null;
+
+    // Continuous 60fps Movie Engine State
+    let movieRafId = null;
+    let movieElapsed = 0;      // 0..MOVIE_DURATION (controls story progression)
+    let idleClock = 0;         // never stops (keeps characters breathing/blinking/staying alive!)
+    let lastFrameTs = 0;
+    let weatherParticles = [];
+    let lastCaptionIdx = -1;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) unlockedIds = parsed;
+        }
+      } catch (err) {
+        unlockedIds = [];
+      }
+      updateProgressUI();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(unlockedIds));
+      } catch (err) {}
+      updateProgressUI();
+    }
+
+    function isUnlocked(sceneId) {
+      return unlockedIds.includes(sceneId);
+    }
+
+    function updateProgressUI() {
+      const count = unlockedIds.length;
+      const pct = Math.round((count / STORY_SCENES.length) * 100);
+
+      const headerText = document.getElementById('header-progress-text');
+      if (headerText) headerText.textContent = count + ' / 20 Chapters';
+
+      const tCount = document.getElementById('timeline-count');
+      if (tCount) tCount.textContent = String(count);
+
+      const tBar = document.getElementById('timeline-progress-bar');
+      if (tBar) tBar.style.width = pct + '%';
+
+      const startLabel = document.getElementById('start-btn-label');
+      if (startLabel) {
+        if (count === 0) startLabel.textContent = 'Start Our Story';
+        else if (count >= STORY_SCENES.length) startLabel.textContent = 'Revisit Our Story';
+        else startLabel.textContent = 'Resume Chapter ' + (count + 1);
+      }
+
+      const finaleWrap = document.getElementById('finale-shortcut-wrap');
+      if (finaleWrap) {
+        if (count >= STORY_SCENES.length) finaleWrap.classList.remove('hidden');
+        else finaleWrap.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & TIMELINE RENDERER
+    // =========================================================================
+    function navigateTo(viewName) {
+      if (viewName !== 'scene') stopMovieLoop();
+      ['landing', 'timeline', 'scene', 'finale'].forEach(function (v) {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      if (viewName === 'timeline') renderTimelineGrid();
+      if (viewName === 'finale') triggerHeartBurst(window.innerWidth / 2, window.innerHeight / 3, 28);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleStartStory() {
+      const nextIdx = Math.min(unlockedIds.length, STORY_SCENES.length - 1);
+      if (unlockedIds.length >= STORY_SCENES.length) {
+        openSceneViewer(0);
+      } else {
+        openQuizForScene(nextIdx);
+      }
+    }
+
+    function replayFromBeginning() {
+      openSceneViewer(0);
+    }
+
+    function renderTimelineGrid() {
+      const grid = document.getElementById('timeline-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      STORY_SCENES.forEach(function (scene, idx) {
+        const unlocked = isUnlocked(scene.id);
+        const isNextToUnlock = idx === unlockedIds.length;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className =
+          'text-left rounded-3xl overflow-hidden border transition-all duration-300 relative group flex flex-col ' +
+          (unlocked
+            ? 'glass-panel border-rose-400/30 hover:border-rose-300/60 hover:-translate-y-1 shadow-[0_10px_30px_rgba(244,63,94,0.14)]'
+            : isNextToUnlock
+            ? 'glass-panel border-amber-300/45 hover:border-amber-300 hover:-translate-y-1 shadow-[0_10px_30px_rgba(251,191,36,0.16)]'
+            : 'bg-white/[0.03] border-white/10 opacity-60 cursor-not-allowed');
+
+        card.onclick = function () {
+          if (unlocked) {
+            openSceneViewer(idx);
+          } else if (isNextToUnlock) {
+            openQuizForScene(idx);
+          } else {
+            card.classList.add('animate-shake');
+            setTimeout(function () { card.classList.remove('animate-shake'); }, 450);
+          }
+        };
+
+        const bgGrad = 'linear-gradient(135deg, ' + scene.backdrop[0] + ', ' + scene.backdrop[1] + ', ' + scene.backdrop[2] + ')';
+        const statusBadge = unlocked
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/85 text-white text-[10px] font-semibold">▶ Play Movie</span>'
+          : isNextToUnlock
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-400/95 text-slate-950 text-[10px] font-bold animate-pulse">🔓 Unlock Now</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full bg-black/60 text-slate-400 text-[10px]">🔒 Locked</span>';
+
+        card.innerHTML =
+          '<div class="relative h-28 w-full overflow-hidden flex items-center justify-center" style="background:' + bgGrad + '">' +
+            '<span class="text-4xl transition-transform duration-300 group-hover:scale-110 ' + (unlocked ? '' : 'blur-[4px] opacity-40') + '">' + scene.icon + '</span>' +
+            '<div class="absolute inset-0 bg-gradient-to-t from-[#0d0919] via-transparent to-black/25"></div>' +
+            '<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/55 text-[10px] font-semibold text-rose-200 border border-white/10">Ch. ' + String(scene.id).padStart(2, '0') + '</div>' +
+            '<div class="absolute top-2.5 right-2.5">' + statusBadge + '</div>' +
+          '</div>' +
+          '<div class="p-4 flex-1 flex flex-col justify-between">' +
+            '<div>' +
+              '<p class="text-[11px] text-amber-200/80 mb-1">' + scene.date + '</p>' +
+              '<h3 class="font-serif text-lg font-bold text-white leading-snug group-hover:text-rose-200 transition">' + scene.title + '</h3>' +
+              '<p class="text-xs text-slate-400 mt-1.5 line-clamp-2">' + (unlocked ? scene.shortDesc : 'Answer the question to unlock this animated movie.') + '</p>' +
+            '</div>' +
+          '</div>';
+
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 4. MCQ QUIZ MODAL LOGIC
+    // =========================================================================
+    function openQuizForScene(index) {
+      pendingQuizSceneIndex = index;
+      const scene = STORY_SCENES[index];
+
+      document.getElementById('quiz-chapter-label').textContent = 'Chapter ' + scene.id + ' of 20';
+      document.getElementById('quiz-scene-title').textContent = scene.title;
+      document.getElementById('quiz-question').textContent = scene.quizQuestion;
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.add('hidden');
+      feedback.textContent = '';
+
+      const optionsBox = document.getElementById('quiz-options');
+      optionsBox.innerHTML = '';
+
+      scene.options.forEach(function (optText, optIdx) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/50 text-slate-100 text-sm sm:text-base transition flex items-center gap-3';
+        const letter = String.fromCharCode(65 + optIdx);
+        btn.innerHTML =
+          '<span class="w-7 h-7 rounded-full bg-white/10 text-rose-200 text-xs font-bold flex items-center justify-center shrink-0">' + letter + '</span>' +
+          '<span>' + optText + '</span>';
+
+        btn.onclick = function () {
+          handleQuizAnswer(optIdx, btn);
+        };
+        optionsBox.appendChild(btn);
+      });
+
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuizModal() {
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleQuizAnswer(selectedIdx, btnEl) {
+      const scene = STORY_SCENES[pendingQuizSceneIndex];
+      const feedback = document.getElementById('quiz-feedback');
+      const card = document.getElementById('quiz-card');
+
+      if (selectedIdx === scene.correctIndex) {
+        playUnlockChime();
+        btnEl.classList.remove('bg-white/5', 'border-white/10');
+        btnEl.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-100');
+
+        feedback.className = 'mt-4 min-h-[2.25rem] flex items-center justify-center text-center text-sm font-medium rounded-xl px-3 py-2 bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+        feedback.textContent = '✨ Unlocked! Playing your animated memory movie...';
+        feedback.classList.remove('hidden');
+
+        if (!isUnlocked(scene.id)) {
+          unlockedIds.push(scene.id);
+          saveProgress();
+        }
+
+        const rect = btnEl.getBoundingClientRect();
+        triggerHeartBurst(rect.left + rect.width / 2, rect.top, 22);
+
+        document.querySelectorAll('#quiz-options button').forEach(function (b) { b.disabled = true; });
+
+        setTimeout(function () {
+          closeQuizModal();
+          openSceneViewer(pendingQuizSceneIndex);
+        }, 900);
+      } else {
+        btnEl.classList.add('bg-rose-500/20', 'border-rose-400/60');
+        card.classList.add('animate-shake');
+        setTimeout(function () { card.classList.remove('animate-shake'); }, 450);
+
+        const msg = WRONG_MESSAGES[Math.floor(Math.random() * WRONG_MESSAGES.length)];
+        feedback.className = 'mt-4 min-h-[2.25rem] flex items-center justify-center text-center text-sm font-medium rounded-xl px-3 py-2 bg-rose-500/15 text-rose-200 border border-rose-400/30';
+        feedback.textContent = msg;
+        feedback.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. CONTINUOUS 60FPS CARTOON MOVIE ENGINE (CHARACTERS ALWAYS STAY!)
+    // =========================================================================
+    function openSceneViewer(index) {
+      currentSceneIndex = index;
+      movieElapsed = 0;
+      idleClock = 0;
+      lastCaptionIdx = -1;
+      isPlaying = true;
+
+      navigateTo('scene');
+
+      const scene = STORY_SCENES[index];
+      document.getElementById('scene-badge').textContent = 'Chapter ' + String(scene.id).padStart(2, '0') + ' / 20';
+      document.getElementById('scene-date-pill').textContent = scene.date;
+      document.getElementById('scene-title').textContent = scene.title;
+      document.getElementById('scene-full-story').textContent = scene.fullStory;
+      document.getElementById('memory-note-drawer').classList.add('hidden');
+      document.getElementById('clip-total-label').textContent = '0:' + String(Math.round(MOVIE_DURATION)).padStart(2, '0');
+
+      initWeatherParticles();
+      updateSceneNavButtons();
+      updatePlayPauseUI();
+      resizeMovieCanvas();
+      requestAnimationFrame(resizeMovieCanvas);
+      startMovieLoop();
+    }
+
+    function initWeatherParticles() {
+      weatherParticles = [];
+      for (let i = 0; i < 45; i++) {
+        weatherParticles.push({
+          x: Math.random() * 800,
+          y: Math.random() * 450,
+          r: 1.5 + Math.random() * 3.5,
+          speed: 35 + Math.random() * 85,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function resizeMovieCanvas() {
+      const canvas = document.getElementById('movie-canvas');
+      const stage = document.getElementById('cinema-stage');
+      if (!canvas || !stage) return;
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    }
+
+    window.addEventListener('resize', function () {
+      const sceneView = document.getElementById('view-scene');
+      if (sceneView && !sceneView.classList.contains('hidden')) {
+        resizeMovieCanvas();
+      }
+    });
+
+    function startMovieLoop() {
+      stopMovieLoop();
+      lastFrameTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+        lastFrameTs = ts;
+
+        // idleClock ALWAYS advances so characters keep breathing, blinking & staying alive!
+        idleClock += dt;
+
+        if (isPlaying) {
+          movieElapsed += dt;
+          if (movieElapsed >= MOVIE_DURATION) {
+            movieElapsed = MOVIE_DURATION;
+            isPlaying = false;
+            updatePlayPauseUI();
+          }
+        }
+
+        renderMovieFrame();
+        movieRafId = requestAnimationFrame(frame);
+      }
+      movieRafId = requestAnimationFrame(frame);
+    }
+
+    function stopMovieLoop() {
+      if (movieRafId) {
+        cancelAnimationFrame(movieRafId);
+        movieRafId = null;
+      }
+    }
+
+    function togglePlayPause() {
+      if (!isPlaying && movieElapsed >= MOVIE_DURATION - 0.05) {
+        movieElapsed = 0;
+        lastCaptionIdx = -1;
+        isPlaying = true;
+      } else {
+        isPlaying = !isPlaying;
+      }
+      updatePlayPauseUI();
+    }
+
+    function updatePlayPauseUI() {
+      document.getElementById('play-pause-icon').textContent = isPlaying ? '⏸' : '▶';
+      document.getElementById('play-pause-label').textContent = isPlaying ? 'Pause' : 'Play';
+    }
+
+    function replayCurrentScene() {
+      movieElapsed = 0;
+      lastCaptionIdx = -1;
+      isPlaying = true;
+      updatePlayPauseUI();
+    }
+
+    function scrubMovie(e) {
+      const track = document.getElementById('scrubber-track');
+      const rect = track.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      movieElapsed = pct * MOVIE_DURATION;
+      lastCaptionIdx = -1;
+    }
+
+    function toggleSubtitles() {
+      subtitlesOn = !subtitlesOn;
+      const box = document.getElementById('subtitle-box');
+      const btn = document.getElementById('subtitle-toggle-btn');
+      if (subtitlesOn) {
+        box.classList.remove('opacity-0', 'pointer-events-none');
+        btn.textContent = 'Captions: ON';
+      } else {
+        box.classList.add('opacity-0', 'pointer-events-none');
+        btn.textContent = 'Captions: OFF';
+      }
+    }
+
+    function toggleMemoryNote() {
+      const drawer = document.getElementById('memory-note-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    function updateSceneNavButtons() {
+      const prevBtn = document.getElementById('prev-scene-btn');
+      const nextLabel = document.getElementById('next-scene-label');
+      prevBtn.disabled = currentSceneIndex === 0;
+      if (currentSceneIndex === STORY_SCENES.length - 1) {
+        nextLabel.textContent = 'Open Birthday Finale 🎂';
+      } else {
+        const nextScene = STORY_SCENES[currentSceneIndex + 1];
+        nextLabel.textContent = isUnlocked(nextScene.id) ? 'Next Chapter' : 'Unlock Next Chapter';
+      }
+    }
+
+    function goToPreviousScene() {
+      if (currentSceneIndex > 0) openSceneViewer(currentSceneIndex - 1);
+    }
+
+    function goToNextScene() {
+      if (currentSceneIndex === STORY_SCENES.length - 1) {
+        navigateTo('finale');
+        return;
+      }
+      const nextIdx = currentSceneIndex + 1;
+      if (isUnlocked(STORY_SCENES[nextIdx].id)) openSceneViewer(nextIdx);
+      else openQuizForScene(nextIdx);
+    }
+
+    // =========================================================================
+    // 6. CANVAS DRAWING HELPERS (SMOOTH, EXPRESSIVE, PERSISTENT CHARACTERS)
+    // =========================================================================
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function lerp(a, b, t) { return a + (b - a) * clamp01(t); }
+    function smoothstep(edge0, edge1, x) {
+      const t = clamp01((x - edge0) / (edge1 - edge0));
+      return t * t * (3 - 2 * t);
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawHeart(ctx, x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha !== undefined ? alpha : 1;
+      ctx.translate(x, y);
+      ctx.scale(size / 20, size / 20);
+      ctx.fillStyle = color || '#fb7185';
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.bezierCurveTo(-12, -6, -20, 6, 0, 20);
+      ctx.bezierCurveTo(20, 6, 12, -6, 0, 6);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFloatingHearts(ctx, cx, cy, t, count) {
+      const n = count || 5;
+      for (let i = 0; i < n; i++) {
+        const phase = (t * 0.55 + i / n) % 1;
+        const hx = cx + Math.sin(phase * Math.PI * 2 + i) * 38 + (i - n / 2) * 18;
+        const hy = cy - phase * 90;
+        const alpha = Math.sin(phase * Math.PI) * 0.9;
+        drawHeart(ctx, hx, hy, 10 + (i % 3) * 4, i % 2 === 0 ? '#fb7185' : '#fbbf24', alpha);
+      }
+    }
+
+    function drawSpeechBubbleCanvas(ctx, x, y, text, alpha) {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = clamp01(alpha);
+      ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+      const tw = ctx.measureText(text).width;
+      const bw = Math.max(96, tw + 26);
+      const bh = 32;
+      const bx = Math.max(16, Math.min(800 - bw - 16, x - bw / 2));
+      const by = y - bh;
+
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      drawRoundRect(ctx, bx, by, bw, bh, 15);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Little tail pointer
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      ctx.beginPath();
+      ctx.moveTo(x - 6, by + bh - 1);
+      ctx.lineTo(x + 6, by + bh - 1);
+      ctx.lineTo(x, by + bh + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#1e1b4b';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
+      ctx.restore();
+    }
+
+    // Expressive Persistent Cartoon Boy (Sanju)
+    function drawBoy(ctx, x, y, opts) {
+      const o = opts || {};
+      const scale = o.scale || 1;
+      const shirt = o.shirt || '#4f46e5';
+      const mood = o.mood || 'happy'; // happy, tease, shy, love, sad, pray
+      const walk = o.walk || 0;       // walking cycle intensity 0..1
+      const armRaise = o.armRaise || 0;
+      const headCover = !!o.headCover;
+      const facing = o.facing || 1;   // 1 = right, -1 = left
+
+      const breathe = Math.sin(idleClock * 2.8) * 1.8;
+      const legSwing = Math.sin(idleClock * 7.5) * 9 * walk;
+      const blink = (idleClock % 4.2) > 4.05;
+
+      ctx.save();
+      ctx.translate(x, y + breathe);
+      ctx.scale(scale, scale);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.beginPath();
+      ctx.ellipse(0, 68, 24, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Legs
+      ctx.fillStyle = '#1e293b';
+      ctx.save();
+      ctx.translate(-8, 36);
+      ctx.rotate((legSwing * Math.PI) / 180);
+      drawRoundRect(ctx, -5, 0, 10, 30, 5);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(8, 36);
+      ctx.rotate((-legSwing * Math.PI) / 180);
+      drawRoundRect(ctx, -5, 0, 10, 30, 5);
+      ctx.fill();
+      ctx.restore();
+
+      // Torso / Shirt
+      ctx.fillStyle = shirt;
+      drawRoundRect(ctx, -20, -4, 40, 44, 14);
+      ctx.fill();
+      // Collar highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath();
+      ctx.moveTo(-9, -4);
+      ctx.quadraticCurveTo(0, 6, 9, -4);
+      ctx.fill();
+
+      // Arms
+      ctx.fillStyle = shirt;
+      ctx.save();
+      ctx.translate(-19, 4);
+      ctx.rotate(((16 - legSwing * 0.8 - armRaise * 40) * Math.PI) / 180);
+      drawRoundRect(ctx, -5, 0, 10, 27, 5);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(19, 4);
+      ctx.rotate(((-16 + legSwing * 0.8 + armRaise * 45) * Math.PI) / 180);
+      drawRoundRect(ctx, -5, 0, 10, 27, 5);
+      ctx.fill();
+      ctx.restore();
+
+      // Head
+      ctx.fillStyle = '#fbd38d';
+      ctx.beginPath();
+      ctx.arc(0, -25, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stylish dark hair
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.arc(0, -28, 22.5, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.quadraticCurveTo(8, -36, -22, -26);
+      ctx.fill();
+
+      // Optional Gurudwara head cover (Rumala / handkerchief)
+      if (headCover) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(0, -28, 23, Math.PI, Math.PI * 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Eyes
+      const eyeOffset = facing * 2;
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      if (blink || mood === 'pray') {
+        ctx.beginPath();
+        ctx.arc(-6 + eyeOffset, -24, 3.5, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(6 + eyeOffset, -24, 3.5, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-6 + eyeOffset, -25, 2.8, 0, Math.PI * 2);
+        ctx.arc(6 + eyeOffset, -25, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-7 + eyeOffset, -26, 1, 0, Math.PI * 2);
+        ctx.arc(5 + eyeOffset, -26, 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Blush
+      if (mood === 'love' || mood === 'shy' || mood === 'happy') {
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(-11 + eyeOffset, -19, 3.8, 2.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(11 + eyeOffset, -19, 3.8, 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mouth
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (mood === 'sad') {
+        ctx.arc(eyeOffset, -12, 5, Math.PI * 1.15, Math.PI * 1.85);
+      } else if (mood === 'tease') {
+        ctx.moveTo(-4 + eyeOffset, -16);
+        ctx.quadraticCurveTo(2 + eyeOffset, -11, 8 + eyeOffset, -18);
+      } else {
+        ctx.arc(eyeOffset, -18, 5.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      }
+      ctx.stroke();
+
+      // Folded hands when praying
+      if (mood === 'pray') {
+        ctx.fillStyle = '#fbd38d';
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 6, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // Expressive Persistent Cartoon Girl (Narrator)
+    function drawGirl(ctx, x, y, opts) {
+      const o = opts || {};
+      const scale = o.scale || 1;
+      const dress = o.dress || '#f43f5e';
+      const mood = o.mood || 'happy'; // happy, shy, love, crying, surprised, pray
+      const walk = o.walk || 0;
+      const headCover = !!o.headCover;
+      const facing = o.facing || -1;
+
+      const breathe = Math.sin(idleClock * 2.8 + 0.9) * 1.8;
+      const legSwing = Math.sin(idleClock * 7.5 + 0.5) * 9 * walk;
+      const blink = ((idleClock + 1.8) % 4.5) > 4.35;
+
+      ctx.save();
+      ctx.translate(x, y + breathe);
+      ctx.scale(scale, scale);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.beginPath();
+      ctx.ellipse(0, 68, 23, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Flowing long dark hair behind
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.moveTo(-22, -26);
+      ctx.quadraticCurveTo(-30, 18, -18, 46);
+      ctx.lineTo(18, 46);
+      ctx.quadraticCurveTo(30, 18, 22, -26);
+      ctx.closePath();
+      ctx.fill();
+
+      // Legs
+      ctx.fillStyle = '#fde68a';
+      ctx.save();
+      ctx.translate(-7, 40);
+      ctx.rotate((legSwing * Math.PI) / 180);
+      drawRoundRect(ctx, -4, 0, 8, 26, 4);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(7, 40);
+      ctx.rotate((-legSwing * Math.PI) / 180);
+      drawRoundRect(ctx, -4, 0, 8, 26, 4);
+      ctx.fill();
+      ctx.restore();
+
+      // Dress
+      ctx.fillStyle = dress;
+      ctx.beginPath();
+      ctx.moveTo(-16, -4);
+      ctx.lineTo(16, -4);
+      ctx.lineTo(24, 44);
+      ctx.lineTo(-24, 44);
+      ctx.closePath();
+      ctx.fill();
+
+      // Arms
+      ctx.fillStyle = dress;
+      ctx.save();
+      ctx.translate(-17, 3);
+      ctx.rotate(((16 - legSwing * 0.7) * Math.PI) / 180);
+      drawRoundRect(ctx, -4.5, 0, 9, 24, 4.5);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(17, 3);
+      ctx.rotate(((-16 + legSwing * 0.7) * Math.PI) / 180);
+      drawRoundRect(ctx, -4.5, 0, 9, 24, 4.5);
+      ctx.fill();
+      ctx.restore();
+
+      // Head
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(0, -25, 20.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair bangs
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.arc(0, -28, 21, Math.PI * 0.98, Math.PI * 2.02);
+      ctx.quadraticCurveTo(0, -34, -21, -27);
+      ctx.fill();
+
+      // Dupatta / Scarf Head Cover
+      if (headCover) {
+        ctx.fillStyle = 'rgba(253, 164, 175, 0.9)';
+        ctx.beginPath();
+        ctx.arc(0, -27, 23, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.lineTo(21, -6);
+        ctx.lineTo(-21, -6);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Eyes
+      const eyeOffset = facing * 2;
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      if (blink || mood === 'pray') {
+        ctx.beginPath();
+        ctx.arc(-6 + eyeOffset, -24, 3.2, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(6 + eyeOffset, -24, 3.2, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-6 + eyeOffset, -25, 2.7, 0, Math.PI * 2);
+        ctx.arc(6 + eyeOffset, -25, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-7 + eyeOffset, -26, 0.95, 0, Math.PI * 2);
+        ctx.arc(5 + eyeOffset, -26, 0.95, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Tears if crying
+      if (mood === 'crying') {
+        ctx.fillStyle = '#7dd3fc';
+        ctx.beginPath();
+        ctx.ellipse(-7 + eyeOffset, -18 + (idleClock * 12) % 6, 2, 3.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(7 + eyeOffset, -18 + ((idleClock * 12) + 3) % 6, 2, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Rosy Blush
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.52)';
+      ctx.beginPath();
+      ctx.ellipse(-11 + eyeOffset, -19, 3.8, 2.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(11 + eyeOffset, -19, 3.8, 2.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mouth
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (mood === 'crying') {
+        ctx.arc(eyeOffset, -12, 4.5, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+      } else if (mood === 'surprised') {
+        ctx.fillStyle = '#be123c';
+        ctx.arc(eyeOffset, -16, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.arc(eyeOffset, -18, 5, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+
+      if (mood === 'pray') {
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 5.5, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawPandaCanvas(ctx, x, y, scale) {
+      const s = scale || 1;
+      const bounce = Math.abs(Math.sin(idleClock * 3.8)) * -8;
+      ctx.save();
+      ctx.translate(x, y + bounce);
+      ctx.scale(s, s);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.beginPath();
+      ctx.ellipse(0, 46 - bounce, 28, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Body
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 18, 26, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Waving Arms
+      const wave = Math.sin(idleClock * 6) * 0.3;
+      ctx.fillStyle = '#1e293b';
+      ctx.save();
+      ctx.translate(-24, 10);
+      ctx.rotate(0.4 + wave);
+      ctx.beginPath(); ctx.ellipse(0, 0, 9, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(24, 10);
+      ctx.rotate(-0.4 - wave);
+      ctx.beginPath(); ctx.ellipse(0, 0, 9, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Ears
+      ctx.beginPath(); ctx.arc(-16, -34, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(16, -34, 9, 0, Math.PI * 2); ctx.fill();
+
+      // Head
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, -16, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Eye patches
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.ellipse(-8.5, -17, 5.5, 7, -0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(8.5, -17, 5.5, 7, 0.25, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-7.5, -18, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7.5, -18, 2.2, 0, Math.PI * 2); ctx.fill();
+
+      // Nose & Smile
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.ellipse(0, -10, 4, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -8, 4.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+
+      // Little Heart on belly
+      drawHeart(ctx, 0, 12, 12, '#f43f5e', 1);
+
+      ctx.restore();
+    }
+
+    function drawWeather(ctx, mode) {
+      if (mode === 'rain') {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+        ctx.lineWidth = 1.6;
+        weatherParticles.forEach(function (p) {
+          const rx = (p.x - idleClock * 75 + 1600) % 800;
+          const ry = (p.y + idleClock * (p.speed * 4.2)) % 450;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 7, ry + 18);
+          ctx.stroke();
+        });
+      } else if (mode === 'snow') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        weatherParticles.forEach(function (p) {
+          const sx = (p.x + Math.sin(idleClock + p.phase) * 24 + 800) % 800;
+          const sy = (p.y + idleClock * (p.speed * 0.65)) % 450;
+          ctx.beginPath();
+          ctx.arc(sx, sy, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else {
+        // Twinkling romantic stars & bokeh
+        weatherParticles.slice(0, 22).forEach(function (p, idx) {
+          const alpha = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(idleClock * 1.8 + p.phase));
+          ctx.fillStyle = idx % 2 === 0 ? 'rgba(253, 230, 138,' + alpha + ')' : 'rgba(251, 113, 133,' + alpha + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, (p.y - idleClock * 8 + 450) % 360, p.r * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+    }
+
+    // =========================================================================
+    // 7. MASTER 20-CHAPTER CONTINUOUS MOVIE CHOREOGRAPHY
+    // =========================================================================
+    function renderMovieFrame() {
+      const canvas = document.getElementById('movie-canvas');
+      if (!canvas) return;
+      if (canvas.width < 10 || canvas.height < 10) {
+        resizeMovieCanvas();
+      }
+      const ctx = canvas.getContext('2d');
+      const scene = STORY_SCENES[currentSceneIndex];
+      const p = clamp01(movieElapsed / MOVIE_DURATION); // 0.0 -> 1.0
+
+      // Update Scrubber & Short Caption
+      document.getElementById('clip-progress-bar').style.width = (p * 100).toFixed(1) + '%';
+      document.getElementById('clip-time-label').textContent = '0:' + String(Math.floor(movieElapsed)).padStart(2, '0');
+
+      const beatIdx = Math.min(3, Math.floor(p * 4));
+      if (beatIdx !== lastCaptionIdx) {
+        lastCaptionIdx = beatIdx;
+        document.getElementById('narration-caption').textContent = scene.beats[beatIdx];
+      }
+
+      // Normalize coordinate system to 800 x 450 widescreen stage
+      ctx.save();
+      ctx.scale(canvas.width / 800, canvas.height / 450);
+
+      // Draw Background Gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, 450);
+      grad.addColorStop(0, scene.backdrop[0]);
+      grad.addColorStop(0.55, scene.backdrop[1]);
+      grad.addColorStop(1, scene.backdrop[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 450);
+
+      // Draw Scene Choreography (Both characters stay persistently on stage!)
+      switch (scene.theme) {
+        case 'school': {
+          // Morning sun & school courtyard
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx.beginPath(); ctx.arc(680, 76, 40, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#291c30';
+          ctx.fillRect(0, 320, 800, 130);
+          // Tagore Public School Building
+          ctx.fillStyle = '#3b2640';
+          drawRoundRect(ctx, 70, 145, 230, 175, 10); ctx.fill();
+          ctx.strokeStyle = '#7c506b'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#fde68a'; ctx.font = '700 12px "Plus Jakarta Sans"'; ctx.textAlign = 'center';
+          ctx.fillText('TAGORE PUBLIC SCHOOL', 185, 175);
+          // Water Cooler
+          ctx.fillStyle = '#94a3b8'; drawRoundRect(ctx, 376, 200, 48, 120, 6); ctx.fill();
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(386, 218, 28, 24);
+
+          const boyX = lerp(220, 335, smoothstep(0.05, 0.35, p));
+          const girlX = lerp(610, 465, smoothstep(0.05, 0.35, p));
+          const walking = p < 0.35 ? 1 : 0;
+
+          drawBoy(ctx, boyX, 265, { shirt: '#e2e8f0', mood: p > 0.35 ? 'tease' : 'happy', walk: walking, facing: 1 });
+          // Iconic Red Water Bottle held by Sanju!
+          ctx.fillStyle = '#ef4444';
+          drawRoundRect(ctx, boyX + 18, 258 + Math.sin(idleClock * 2.8) * 2, 13, 30, 4);
+          ctx.fill();
+          ctx.fillStyle = '#991b1b'; ctx.fillRect(boyX + 20, 253 + Math.sin(idleClock * 2.8) * 2, 9, 6);
+
+          drawGirl(ctx, girlX, 272, { dress: '#60a5fa', mood: 'happy', walk: walking, scale: 0.92, facing: -1 });
+
+          if (p > 0.36 && p < 0.68) drawSpeechBubbleCanvas(ctx, boyX, 202, "Leave your bro's red bottle?", smoothstep(0.36, 0.42, p));
+          if (p >= 0.66) {
+            drawSpeechBubbleCanvas(ctx, girlX, 208, "Leave it, I'll take it! 😤", smoothstep(0.66, 0.72, p));
+            drawFloatingHearts(ctx, 400, 210, idleClock, 5);
+          }
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'craft_snap': {
+          // Center Glowing Phone
+          ctx.fillStyle = '#18122b'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+          drawRoundRect(ctx, 315, 72, 170, 260, 24); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#241840'; drawRoundRect(ctx, 327, 94, 146, 206, 14); ctx.fill();
+
+          // Colorful handmade rubber bands animated glow
+          const bandColors = ['#f43f5e', '#fbbf24', '#38bdf8'];
+          bandColors.forEach(function (c, i) {
+            ctx.strokeStyle = c; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.ellipse(400, 175 + i * 11, 38, 18, 0, 0, Math.PI * 2); ctx.stroke();
+          });
+
+          // Both characters stay on either side reacting!
+          drawGirl(ctx, 180, 265, { dress: '#ec4899', mood: p > 0.65 ? 'love' : 'happy', facing: 1 });
+          drawBoy(ctx, 620, 265, { shirt: '#6366f1', mood: p > 0.35 ? 'love' : 'happy', facing: -1 });
+
+          if (p > 0.25 && p < 0.58) drawSpeechBubbleCanvas(ctx, 620, 200, "How did you make this?! 🤩", smoothstep(0.25, 0.32, p));
+          if (p >= 0.58) {
+            drawSpeechBubbleCanvas(ctx, 180, 200, "Sending you a tutorial! 🎥", smoothstep(0.58, 0.64, p));
+            drawFloatingHearts(ctx, 400, 140, idleClock, 6);
+          }
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'birthday_dm': {
+          ctx.fillStyle = '#1b1033'; ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.5;
+          drawRoundRect(ctx, 275, 68, 250, 255, 22); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f9a8d4'; ctx.font = '700 12px "Plus Jakarta Sans"'; ctx.textAlign = 'center';
+          ctx.fillText('10 MARCH 2021', 400, 96);
+
+          // Messages popping in smoothly
+          if (p > 0.08) {
+            ctx.fillStyle = '#4f46e5'; drawRoundRect(ctx, 295, 114, 155, 34, 14); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = '600 12px "Plus Jakarta Sans"'; ctx.fillText('Happy Birthday! 🎂✨', 372, 135);
+          }
+          if (p > 0.35) {
+            ctx.fillStyle = '#e11d48'; drawRoundRect(ctx, 320, 162, 185, 34, 14); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.fillText("Don't tell my brother! 🤫", 412, 183);
+          }
+          if (p > 0.62) {
+            ctx.fillStyle = '#4f46e5'; drawRoundRect(ctx, 295, 210, 165, 34, 14); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.fillText("Promise, I won't! 🤞", 377, 231);
+          }
+
+          drawBoy(ctx, 155, 265, { shirt: '#4f46e5', mood: 'love', facing: 1 });
+          drawGirl(ctx, 645, 265, { dress: '#f43f5e', mood: p > 0.35 && p < 0.62 ? 'surprised' : 'shy', facing: -1 });
+          if (p > 0.65) drawFloatingHearts(ctx, 400, 275, idleClock, 6);
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'dawn_walk': {
+          // Rising dawn sun
+          const sunY = lerp(290, 175, p);
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.45)';
+          ctx.beginPath(); ctx.arc(400, sunY, 75, 0, Math.PI * 2); ctx.fill();
+          // Ground & HUDA Park trees
+          ctx.fillStyle = '#18142b'; ctx.fillRect(0, 315, 800, 135);
+          [110, 290, 560, 710].forEach(function (tx) {
+            ctx.fillStyle = '#334155'; ctx.fillRect(tx - 6, 255, 12, 65);
+            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(tx, 230, 40, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Both walk smoothly together across HUDA Park!
+          const walkX = lerp(220, 440, p);
+          const isWalking = p < 0.92 ? 1 : 0;
+          drawBoy(ctx, walkX - 38, 265, { shirt: '#38bdf8', mood: 'happy', walk: isWalking, facing: 1 });
+          drawGirl(ctx, walkX + 38, 268, { dress: '#f472b6', mood: 'happy', walk: isWalking, facing: 1 });
+
+          if (p > 0.45) {
+            drawSpeechBubbleCanvas(ctx, walkX, 198, '4:30 AM walks with you 🌅', smoothstep(0.45, 0.55, p));
+            drawFloatingHearts(ctx, walkX, 220, idleClock, 4);
+          }
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'sacred_visit': {
+          // Glowing White-Gold Gurudwara Dome
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+          ctx.beginPath(); ctx.arc(400, 165, 120, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(295, 290); ctx.lineTo(295, 200);
+          ctx.quadraticCurveTo(400, 90, 505, 200);
+          ctx.lineTo(505, 290); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde68a'; ctx.fillRect(210, 290, 380, 20);
+
+          const bx = lerp(280, 345, smoothstep(0.05, 0.35, p));
+          const gx = lerp(520, 455, smoothstep(0.05, 0.35, p));
+          const praying = p > 0.48;
+          drawBoy(ctx, bx, 268, { shirt: '#334155', mood: praying ? 'pray' : 'happy', headCover: true, walk: p < 0.35 ? 1 : 0, facing: 1 });
+          drawGirl(ctx, gx, 270, { dress: '#e11d48', mood: praying ? 'pray' : 'shy', headCover: true, walk: p < 0.35 ? 1 : 0, facing: -1 });
+
+          if (p > 0.2 && p < 0.52) drawSpeechBubbleCanvas(ctx, bx, 200, "Come, I'll guide you 🙏", smoothstep(0.2, 0.28, p));
+          if (p > 0.72) drawSpeechBubbleCanvas(ctx, 400, 192, "Peace & Prayers ✨", smoothstep(0.72, 0.8, p));
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'his_bday_2021': {
+          // Twinkling fairy lights
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(30, 65); ctx.quadraticCurveTo(400, 115, 770, 65); ctx.stroke();
+          for (let i = 0; i < 8; i++) {
+            const lx = 90 + i * 88;
+            const ly = 75 + Math.sin((i / 7) * Math.PI) * 20;
+            ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#fb7185';
+            ctx.beginPath(); ctx.arc(lx, ly, 5 + Math.sin(idleClock * 4 + i) * 1.5, 0, Math.PI * 2); ctx.fill();
+          }
+          // Cake Table
+          ctx.fillStyle = '#78350f'; drawRoundRect(ctx, 290, 300, 220, 16, 6); ctx.fill();
+          ctx.fillStyle = '#fbcfe8'; drawRoundRect(ctx, 366, 264, 68, 36, 8); ctx.fill();
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(398, 248, 4, 16);
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(400, 244, 5 + Math.sin(idleClock * 10), 0, Math.PI * 2); ctx.fill();
+
+          drawBoy(ctx, 400, 218, { shirt: '#4f46e5', mood: 'happy', facing: 0 });
+          drawGirl(ctx, 240, 265, { dress: '#f43f5e', mood: 'shy', facing: 1 });
+          // Kriti recording
+          drawGirl(ctx, 565, 265, { dress: '#a855f7', mood: 'happy', facing: -1 });
+
+          if (p > 0.3 && p < 0.65) drawSpeechBubbleCanvas(ctx, 565, 200, "Smile! Recording 📹", smoothstep(0.3, 0.38, p));
+          if (p >= 0.65) {
+            drawSpeechBubbleCanvas(ctx, 240, 200, "Happy Birthday! 🎂", smoothstep(0.65, 0.72, p));
+            drawFloatingHearts(ctx, 320, 210, idleClock, 4);
+          }
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'first_hug': {
+          // Dim room spotlight growing warmer as they hug!
+          const glowAlpha = lerp(0.12, 0.35, smoothstep(0.45, 0.85, p));
+          ctx.fillStyle = 'rgba(244, 63, 94,' + glowAlpha + ')';
+          ctx.beginPath(); ctx.arc(400, 235, 145, 0, Math.PI * 2); ctx.fill();
+          // Empty light socket above
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(400, 0); ctx.lineTo(400, 68); ctx.stroke();
+          ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(400, 74, 9, 0, Math.PI * 2); ctx.fill();
+
+          // Boy walks smoothly behind her and hugs her!
+          const boyX = lerp(240, 384, smoothstep(0.25, 0.55, p));
+          const girlX = lerp(455, 412, smoothstep(0.55, 0.72, p));
+          const isHugging = p > 0.52;
+
+          drawBoy(ctx, boyX, 262, { shirt: '#312e81', mood: isHugging ? 'love' : 'shy', walk: (p > 0.25 && p < 0.55) ? 1 : 0, facing: 1 });
+          drawGirl(ctx, girlX, 266, { dress: '#e11d48', mood: p < 0.52 ? 'surprised' : 'love', facing: isHugging ? -1 : 1 });
+
+          if (p > 0.1 && p < 0.46) drawSpeechBubbleCanvas(ctx, girlX, 198, "Why is it so dark? 🤔", smoothstep(0.1, 0.18, p));
+          if (isHugging) {
+            drawFloatingHearts(ctx, 400, 200, idleClock, 7);
+            drawSpeechBubbleCanvas(ctx, 400, 185, p < 0.75 ? "First Hug ♥" : "She hugged him back 💫", smoothstep(0.52, 0.6, p));
+          }
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'visa_shock': {
+          // Canada Visa Passport gently appearing on right
+          const visaAlpha = smoothstep(0.2, 0.42, p);
+          ctx.save();
+          ctx.globalAlpha = visaAlpha;
+          ctx.fillStyle = '#1e3a8a'; ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 2.5;
+          drawRoundRect(ctx, 520, 95, 165, 205, 16); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde68a'; ctx.font = '700 13px "Plus Jakarta Sans"'; ctx.textAlign = 'center';
+          ctx.fillText('CANADA VISA', 602, 132);
+          ctx.font = '44px serif'; ctx.fillText('🍁', 602, 190);
+          ctx.fillStyle = '#10b981'; drawRoundRect(ctx, 555, 224, 94, 28, 8); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '700 11px "Plus Jakarta Sans"'; ctx.fillText('APPROVED', 602, 242);
+          ctx.restore();
+
+          // Both characters stay together holding onto the moment
+          drawBoy(ctx, 250, 265, { shirt: '#4f46e5', mood: p > 0.3 ? 'sad' : 'love', facing: 1 });
+          drawGirl(ctx, 365, 268, { dress: '#f43f5e', mood: p > 0.35 ? 'crying' : 'shy', facing: -1 });
+
+          if (p > 0.38) drawSpeechBubbleCanvas(ctx, 365, 200, "Wait... you're leaving? 💔", smoothstep(0.38, 0.46, p));
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'secret_jan': {
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 325, 800, 125);
+          // Smoothly transition from pillow phone prank (first half) to romantic rain umbrella (second half)
+          if (p < 0.48) {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath(); ctx.ellipse(400, 295, 82, 30, 0, 0, Math.PI * 2); ctx.fill();
+            // Vibrating phone peeking out
+            const vib = Math.sin(idleClock * 40) * 2.5;
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
+            drawRoundRect(ctx, 435 + vib, 278, 36, 20, 5); ctx.fill(); ctx.stroke();
+
+            drawBoy(ctx, 275, 262, { shirt: '#4f46e5', mood: 'tease', facing: 1 });
+            drawGirl(ctx, 525, 265, { dress: '#f43f5e', mood: 'surprised', facing: -1 });
+            drawSpeechBubbleCanvas(ctx, 525, 198, "Mom's calling! 📱😰", smoothstep(0.08, 0.16, p));
+          } else {
+            // Pouring rain & standing close together under red umbrella
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath(); ctx.arc(400, 215, 95, Math.PI, 0); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(400, 215); ctx.lineTo(400, 290); ctx.stroke();
+
+            drawBoy(ctx, 368, 266, { shirt: '#4f46e5', mood: 'love', facing: 1 });
+            drawGirl(ctx, 432, 268, { dress: '#ec4899', mood: 'love', facing: -1 });
+            drawSpeechBubbleCanvas(ctx, 400, 112, "Even rain couldn't stop us 🌧️♥", smoothstep(0.52, 0.62, p));
+            drawFloatingHearts(ctx, 400, 180, idleClock, 5);
+            drawWeather(ctx, 'rain');
+          }
+          break;
+        }
+
+        case 'sneak_house': {
+          // Cozy upstairs room
+          ctx.fillStyle = '#231433'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+          drawRoundRect(ctx, 145, 76, 510, 250, 22); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(253, 230, 138, 0.25)';
+          ctx.beginPath(); ctx.arc(585, 130, 36, 0, Math.PI * 2); ctx.fill();
+
+          // Tiptoe in, then sit close together!
+          const bx = lerp(240, 372, smoothstep(0.05, 0.4, p));
+          const gx = lerp(330, 428, smoothstep(0.05, 0.4, p));
+          drawBoy(ctx, bx, 264, { shirt: '#6366f1', mood: 'love', walk: p < 0.4 ? 1 : 0, facing: 1 });
+          drawGirl(ctx, gx, 266, { dress: '#f43f5e', mood: 'love', walk: p < 0.4 ? 1 : 0, facing: -1 });
+
+          if (p < 0.42) drawSpeechBubbleCanvas(ctx, gx, 198, "Shhh... tiptoe upstairs! 🤫", 1);
+          else {
+            drawSpeechBubbleCanvas(ctx, 400, 192, "3–4 golden hours together 📸♥", smoothstep(0.45, 0.55, p));
+            drawFloatingHearts(ctx, 400, 210, idleClock, 6);
+          }
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'goodbye_canada': {
+          // Dotted flight path across moonlit sky
+          ctx.strokeStyle = 'rgba(147, 197, 253, 0.55)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(140, 160); ctx.quadraticCurveTo(400, 60, 680, 110); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Smoothly flying airplane
+          const px = lerp(180, 670, smoothstep(0.25, 0.9, p));
+          const py = lerp(145, 95, smoothstep(0.25, 0.9, p));
+          ctx.font = '32px serif'; ctx.fillText('✈️', px, py);
+
+          // Girl stays on screen; Sanju waves goodbye softly, then Mother comforts her
+          drawGirl(ctx, 320, 268, { dress: '#f43f5e', mood: 'crying', facing: 1 });
+          if (p < 0.55) {
+            drawBoy(ctx, lerp(390, 560, smoothstep(0.25, 0.55, p)), 265, { shirt: '#4f46e5', mood: 'sad', walk: p > 0.25 ? 1 : 0, facing: -1 });
+            drawSpeechBubbleCanvas(ctx, 320, 200, "14 Jan 2022... Come back soon 💔", 1);
+          } else {
+            // Mother stands lovingly beside her
+            drawGirl(ctx, 445, 262, { dress: '#8b5cf6', mood: 'happy', facing: -1 });
+            drawSpeechBubbleCanvas(ctx, 320, 198, "Mom, I love him so much ♥", smoothstep(0.58, 0.68, p));
+          }
+          drawWeather(ctx, 'rain');
+          break;
+        }
+
+        case 'canada_cake': {
+          // Snowy Canadian apartment & Panda cake
+          ctx.fillStyle = '#94a3b8'; drawRoundRect(ctx, 330, 298, 140, 14, 5); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+          drawRoundRect(ctx, 360, 258, 80, 40, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.arc(386, 278, 5, 0, Math.PI * 2); ctx.arc(414, 278, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(400, 246, 5, 0, Math.PI * 2); ctx.fill();
+
+          // Sanju walks in from snowy bus with cake, smiling with Panda!
+          const bx = lerp(160, 265, smoothstep(0.05, 0.35, p));
+          drawBoy(ctx, bx, 265, { shirt: '#38bdf8', mood: 'love', walk: p < 0.35 ? 1 : 0, facing: 1 });
+          drawPandaCanvas(ctx, 540, 272, 0.95);
+          // Girl smiling in video call bubble top-right
+          drawGirl(ctx, 680, 145, { dress: '#f43f5e', mood: 'love', scale: 0.65, facing: -1 });
+
+          drawSpeechBubbleCanvas(ctx, bx, 198, "Took the bus in snow for this! 🚌🎂", smoothstep(0.3, 0.4, p));
+          drawFloatingHearts(ctx, 400, 190, idleClock, 5);
+          drawWeather(ctx, 'snow');
+          break;
+        }
+
+        case 'reunion_2022': {
+          // Warm café frame
+          ctx.fillStyle = '#2b1721'; ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2.5;
+          drawRoundRect(ctx, 130, 80, 540, 250, 22); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fed7aa'; ctx.font = '700 13px "Plus Jakarta Sans"'; ctx.textAlign = 'center';
+          ctx.fillText('☕ DECEMBER 2022 • CAFÉ REUNION', 400, 114);
+
+          // Sanju walks in and they rush into a tight reunion hug!
+          const bx = lerp(200, 380, smoothstep(0.08, 0.5, p));
+          const gx = lerp(580, 420, smoothstep(0.08, 0.5, p));
+          drawBoy(ctx, bx, 265, { shirt: '#4f46e5', mood: 'love', walk: p < 0.5 ? 1 : 0, facing: 1 });
+          drawGirl(ctx, gx, 268, { dress: '#f43f5e', mood: 'love', walk: p < 0.5 ? 1 : 0, facing: -1 });
+
+          if (p > 0.48) {
+            drawFloatingHearts(ctx, 400, 195, idleClock, 8);
+            drawSpeechBubbleCanvas(ctx, 400, 185, "Finally back in your arms! ♥", smoothstep(0.48, 0.58, p));
+          }
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'bday_mohali': {
+          // Gift bags & chocolates
+          ctx.fillStyle = '#fbbf24'; drawRoundRect(ctx, 365, 275, 28, 36, 5); ctx.fill();
+          ctx.fillStyle = '#ec4899'; drawRoundRect(ctx, 402, 268, 30, 43, 5); ctx.fill();
+
+          const bx = lerp(230, 310, smoothstep(0.1, 0.4, p));
+          drawBoy(ctx, bx, 265, { shirt: '#6366f1', mood: 'love', walk: p < 0.4 ? 1 : 0, facing: 1 });
+          drawGirl(ctx, 495, 268, { dress: '#f43f5e', mood: 'love', facing: -1 });
+
+          drawSpeechBubbleCanvas(ctx, bx, 198, "Gifts & chocolates for you! 🎁🍫", smoothstep(0.3, 0.4, p));
+          drawFloatingHearts(ctx, 400, 190, idleClock, 6);
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'reconnect': {
+          // Two video call frames drifting closer and merging!
+          const gap = lerp(90, 0, smoothstep(0.35, 0.75, p));
+          ctx.fillStyle = '#181230'; ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2.5;
+          drawRoundRect(ctx, 210 - gap, 90, 190, 235, 22); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#24102b'; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+          drawRoundRect(ctx, 400 + gap, 90, 190, 235, 22); ctx.fill(); ctx.stroke();
+
+          const healed = p > 0.45;
+          drawBoy(ctx, 305 - gap, 262, { shirt: '#4f46e5', mood: healed ? 'love' : 'sad', scale: 0.9, facing: 1 });
+          drawGirl(ctx, 495 + gap, 264, { dress: '#f43f5e', mood: healed ? 'love' : 'crying', scale: 0.9, facing: -1 });
+
+          if (healed) {
+            drawFloatingHearts(ctx, 400, 190, idleClock, 7);
+            drawSpeechBubbleCanvas(ctx, 400, 175, "We found our way back! 💖", smoothstep(0.5, 0.62, p));
+          }
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'gate3_surprise': {
+          // College Gate 3 Arch
+          ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(150, 325); ctx.lineTo(150, 130);
+          ctx.quadraticCurveTo(400, 68, 650, 130); ctx.lineTo(650, 325); ctx.stroke();
+          ctx.fillStyle = '#4c1d95'; drawRoundRect(ctx, 320, 82, 160, 30, 10); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '700 12px "Plus Jakarta Sans"'; ctx.textAlign = 'center';
+          ctx.fillText('COLLEGE GATE 3', 400, 101);
+
+          // Balloons floating gently
+          const bOff = Math.sin(idleClock * 2.5) * 8;
+          ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(210, 165 + bOff, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(240, 148 - bOff, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(585, 160 + bOff, 18, 0, Math.PI * 2); ctx.fill();
+
+          const gx = lerp(180, 295, smoothstep(0.05, 0.35, p));
+          drawGirl(ctx, gx, 268, { dress: '#f43f5e', mood: p > 0.35 ? 'surprised' : 'happy', walk: p < 0.35 ? 1 : 0, facing: 1 });
+
+          // Giant Panda walks out waving!
+          const pandaX = lerp(690, 485, smoothstep(0.25, 0.55, p));
+          drawPandaCanvas(ctx, pandaX, 268, 1.12);
+          // Sanju smiling in video bubble
+          drawBoy(ctx, 685, 145, { shirt: '#4f46e5', mood: 'love', scale: 0.65, facing: -1 });
+
+          if (p > 0.45) {
+            drawSpeechBubbleCanvas(ctx, pandaX, 178, "SURPRISE!! 🐼🎉", smoothstep(0.45, 0.55, p));
+            drawFloatingHearts(ctx, 400, 190, idleClock, 6);
+          }
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'gifts_canada': {
+          ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(200, 165); ctx.quadraticCurveTo(400, 75, 600, 165); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Parcel flying smoothly across
+          const parcelX = lerp(220, 570, smoothstep(0.15, 0.65, p));
+          const parcelY = 165 - Math.sin(smoothstep(0.15, 0.65, p) * Math.PI) * 75;
+          ctx.font = '30px serif'; ctx.fillText('📦', parcelX, parcelY);
+
+          // Glowing Shoes Box
+          if (p > 0.6) {
+            ctx.fillStyle = '#fbbf24'; drawRoundRect(ctx, 360, 258, 80, 48, 8); ctx.fill();
+            ctx.font = '28px serif'; ctx.fillText('👟', 385, 292);
+          }
+
+          drawGirl(ctx, 195, 268, { dress: '#ec4899', mood: 'love', facing: 1 });
+          drawBoy(ctx, 605, 265, { shirt: '#4f46e5', mood: 'love', facing: -1 });
+
+          if (p > 0.62) {
+            drawSpeechBubbleCanvas(ctx, 605, 198, "Best gifts ever! 😍", smoothstep(0.62, 0.72, p));
+            drawFloatingHearts(ctx, 400, 190, idleClock, 6);
+          }
+          drawWeather(ctx, 'snow');
+          break;
+        }
+
+        case 'bday_2026': {
+          // Glowing Velvet Jewelry Box
+          ctx.fillStyle = '#881337'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+          drawRoundRect(ctx, 355, 245, 90, 56, 12); ctx.fill(); ctx.stroke();
+          ctx.font = '30px serif'; ctx.fillText('💎', 385, 238 - Math.sin(idleClock * 3) * 5);
+
+          // Floating musical notes
+          ctx.fillStyle = '#fde68a'; ctx.font = '24px serif';
+          ctx.fillText('♪', 330, 180 - (idleClock * 20) % 40);
+          ctx.fillText('♫', 460, 170 - ((idleClock * 20) + 18) % 40);
+
+          drawBoy(ctx, 250, 265, { shirt: '#4f46e5', mood: 'love', facing: 1 });
+          drawGirl(ctx, 550, 268, { dress: '#f43f5e', mood: 'love', facing: -1 });
+
+          drawSpeechBubbleCanvas(ctx, 550, 198, "This song & box... ♥", smoothstep(0.4, 0.5, p));
+          drawFloatingHearts(ctx, 400, 190, idleClock, 6);
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        case 'karwa_chauth': {
+          // Luminous Full Moon
+          ctx.fillStyle = 'rgba(253, 230, 138, 0.2)';
+          ctx.beginPath(); ctx.arc(400, 95, 68, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath(); ctx.arc(400, 95, 44, 0, Math.PI * 2); ctx.fill();
+
+          // Warm golden moonlight beam connecting them
+          ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(315, 245); ctx.lineTo(485, 245); ctx.stroke();
+
+          drawGirl(ctx, 315, 268, { dress: '#e11d48', mood: 'love', headCover: true, facing: 1 });
+          drawBoy(ctx, 485, 265, { shirt: '#d97706', mood: 'love', facing: -1 });
+
+          drawSpeechBubbleCanvas(ctx, 485, 198, "I fasted for you too 🌙♥", smoothstep(0.35, 0.48, p));
+          drawFloatingHearts(ctx, 400, 190, idleClock, 7);
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+
+        default: { // full_circle
+          // Orbiting memory icons around them!
+          const icons = ['🧴', '🧶', '🌅', '🙏', '🐼', '🌧️', '💎', '🌙'];
+          icons.forEach(function (ic, i) {
+            const ang = idleClock * 0.45 + (i / icons.length) * Math.PI * 2;
+            const ox = 400 + Math.cos(ang) * 235;
+            const oy = 215 + Math.sin(ang) * 115;
+            ctx.font = '26px serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(ic, ox, oy);
+          });
+
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.2)';
+          ctx.beginPath(); ctx.arc(400, 230, 115, 0, Math.PI * 2); ctx.fill();
+
+          drawBoy(ctx, 362, 264, { shirt: '#4f46e5', mood: 'love', facing: 1 });
+          drawGirl(ctx, 438, 267, { dress: '#f43f5e', mood: 'love', facing: -1 });
+          drawFloatingHearts(ctx, 400, 195, idleClock, 9);
+          drawSpeechBubbleCanvas(ctx, 400, 185, "Happy Birthday, Sanju! ♥", 1);
+          drawWeather(ctx, 'bokeh');
+          break;
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 8. AMBIENT PARTICLES, HEART BURSTS & SYNTHESIZED ROMANTIC MUSIC BOX
+    // =========================================================================
+    function initAmbientParticles() {
+      const container = document.getElementById('ambient-particles');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < 24; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'sparkle-particle';
+        const size = 2 + Math.random() * 4;
+        dot.style.width = size + 'px';
+        dot.style.height = size + 'px';
+        dot.style.left = Math.random() * 100 + '%';
+        dot.style.top = Math.random() * 100 + '%';
+        dot.style.background = i % 3 === 0 ? '#fda4af' : i % 3 === 1 ? '#fde68a' : '#d8b4fe';
+        dot.style.animationDelay = (Math.random() * 10) + 's';
+        dot.style.animationDuration = (9 + Math.random() * 8) + 's';
+        container.appendChild(dot);
+      }
+    }
+
+    function triggerHeartBurst(x, y, count) {
+      const layer = document.getElementById('celebration-layer');
+      const icons = ['♥', '✨', '💖', '✦', '💫'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'celebration-heart';
+        el.textContent = icons[i % icons.length];
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.fontSize = (14 + Math.random() * 16) + 'px';
+        el.style.color = i % 2 === 0 ? '#fb7185' : '#fbbf24';
+        el.style.setProperty('--tx', ((Math.random() - 0.5) * 260) + 'px');
+        el.style.setProperty('--ty', (-90 - Math.random() * 180) + 'px');
+        el.style.setProperty('--rot', ((Math.random() - 0.5) * 90) + 'deg');
+        layer.appendChild(el);
+        setTimeout(function () { el.remove(); }, 1850);
+      }
+    }
+
+    let audioCtx = null;
+    let musicPlaying = false;
+    let melodyInterval = null;
+    const MELODY_NOTES = [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66];
+    let melodyStep = 0;
+
+    function ensureAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playSoftTone(freq, duration, vol) {
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(vol || 0.04, audioCtx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playUnlockChime() {
+      playSoftTone(523.25, 0.4, 0.06);
+      setTimeout(function () { playSoftTone(659.25, 0.45, 0.06); }, 110);
+      setTimeout(function () { playSoftTone(783.99, 0.7, 0.07); }, 220);
+    }
+
+    function toggleAmbientMusic() {
+      musicPlaying = !musicPlaying;
+      const offIcon = document.getElementById('music-icon-off');
+      const onIcon = document.getElementById('music-icon-on');
+
+      if (musicPlaying) {
+        offIcon.classList.add('hidden');
+        onIcon.classList.remove('hidden');
+        ensureAudioCtx();
+        playSoftTone(MELODY_NOTES[0], 1.6, 0.035);
+        melodyStep = 1;
+        melodyInterval = setInterval(function () {
+          playSoftTone(MELODY_NOTES[melodyStep % MELODY_NOTES.length], 1.7, 0.032);
+          melodyStep++;
+        }, 1250);
+      } else {
+        offIcon.classList.remove('hidden');
+        onIcon.classList.add('hidden');
+        if (melodyInterval) { clearInterval(melodyInterval); melodyInterval = null; }
+      }
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmResetProgress() {
+      unlockedIds = [];
+      saveProgress();
+      closeResetModal();
+      renderTimelineGrid();
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      loadProgress();
+      initAmbientParticles();
+    });
+  </script>
+</body>
+</html>
